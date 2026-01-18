@@ -1,0 +1,61 @@
+target: pipeline.diffusion_pipeline.DiffusionPipeline
+save_datetime: 02/13/2025 21:33:19
+params:
+  scheduler:
+    target: scheduler.scheduler_ddim.DDIMScheduler
+    params:
+      device: cuda
+      num_train_timesteps: 1000
+      beta_start: 0.0001
+      beta_end: 0.02
+      beta_schedule: linear
+      input_perturbation: 0.1
+      eta: 0
+  model:
+    target: models.unet.UNet
+    save_path: saves/quantum_pulse/quantum_pulse_data/model.pt
+    save_datetime: 02/13/2025 21:33:19
+    params:
+      model_features:
+      - 32
+      - 32
+      - 64
+      num_chs: 1
+      t_emb_size: 256
+      cond_emb_size: 512
+      num_heads:
+      - 8
+      - 8
+      - 2
+      num_res_blocks:
+      - 2
+      - 2
+      - 4
+      transformer_depths:
+      - 1
+      - 2
+      - 1
+      group_num: 32
+  text_encoder:
+    target: models.frozen_open_clip.CachedFrozenOpenCLIPEmbedder
+    save_path: null
+    save_datetime: 02/13/2025 21:33:19
+    params:
+      arch: ViT-B-32
+      version: laion2b_s34b_b79k
+      device: cpu
+      max_length: 77
+      freeze: true
+      layer: penultimate
+  device: cuda
+  enable_guidance_train: true
+  guidance_train_p: 0.1
+  cached_text_enc: true
+fit:
+  num_epochs: 400
+  batch_size: 128
+  lr: 5.0e-05
+  lr_sched: torch.optim.lr_scheduler.OneCycleLR
+  optimizer: torch.optim.adam.Adam
+  dataset_size_train: 44
+  dataset_size_valid: 5
